@@ -6,10 +6,10 @@
       "syntactic_id": "e16c499dea94aa35bed1b8ed95123f4f",
       "match_based_id": "704a0c8844421bf5c618a82af784dad0ebbdfd127e58df9927fd76f697581594450fb65100b9e613106e8557e5e32991f3c686b220671934635bd0685f6fb047_0",
       "repository": {
-        "name": "FlyS3c/appsec-demo-dotnet",
-        "url": "https://github.com/FlyS3c/appsec-demo-dotnet"
+        "name": "octo-org/appsec-demo-dotnet",
+        "url": "https://github.com/octo-org/appsec-demo-dotnet"
       },
-      "line_of_code_url": "https://github.com/FlyS3c/appsec-demo-dotnet/blob/c6ba9fb3ef989238313994a35f30e7f0b0a109e1/.github/scripts/semgrep_to_sarif.py#L63",
+      "line_of_code_url": "https://github.com/octo-org/appsec-demo-dotnet/blob/c6ba9fb3ef989238313994a35f30e7f0b0a109e1/.github/scripts/semgrep_to_sarif.py#L63",
       "first_seen_scan_id": 228832178,
       "state": "unresolved",
       "triage_state": "untriaged",
@@ -79,10 +79,10 @@
       "syntactic_id": "cd1a61a0b51aacaad0bde760eb2890cd",
       "match_based_id": "504e9039dbf19c1bd8b8496598229ffa7d7dbc124f136bd29f7af214ba085af236c3fb77e59b09c62c12b2f26c7372424366bdef86121acc70ebe6c4fa817d58_0",
       "repository": {
-        "name": "FlyS3c/appsec-demo-dotnet",
-        "url": "https://github.com/FlyS3c/appsec-demo-dotnet"
+        "name": "octo-org/appsec-demo-dotnet",
+        "url": "https://github.com/octo-org/appsec-demo-dotnet"
       },
-      "line_of_code_url": "https://github.com/FlyS3c/appsec-demo-dotnet/blob/34b9e945380f1e808fb8088bda4d50d8f8a6d7a0/src/AppsecDemoDotnet/UserLookup.cs#L23",
+      "line_of_code_url": "https://github.com/octo-org/appsec-demo-dotnet/blob/34b9e945380f1e808fb8088bda4d50d8f8a6d7a0/src/AppsecDemoDotnet/UserLookup.cs#L23",
       "first_seen_scan_id": 228762731,
       "state": "fixed",
       "triage_state": "untriaged",
@@ -167,10 +167,10 @@
       "syntactic_id": "eaa397e8cd052467319d9753fdc3bb9b",
       "match_based_id": "09165b5350d1776591c3eb67d48ef731dfb61eb436a556a0c8351c6853284f39ed59fd969776df654aecc0f2c0f6d4b669c9b8321b21856bacc6eebcf5120b98_0",
       "repository": {
-        "name": "FlyS3c/appsec-demo-dotnet",
-        "url": "https://github.com/FlyS3c/appsec-demo-dotnet"
+        "name": "octo-org/appsec-demo-dotnet",
+        "url": "https://github.com/octo-org/appsec-demo-dotnet"
       },
-      "line_of_code_url": "https://github.com/FlyS3c/appsec-demo-dotnet/blob/724fc0c44b426176c5d898b8d82c80600df3becd/src/AppsecDemoDotnet/UserLookup.cs#L19",
+      "line_of_code_url": "https://github.com/octo-org/appsec-demo-dotnet/blob/724fc0c44b426176c5d898b8d82c80600df3becd/src/AppsecDemoDotnet/UserLookup.cs#L19",
       "first_seen_scan_id": 228762731,
       "state": "unresolved",
       "triage_state": "untriaged",
@@ -254,10 +254,10 @@
       "syntactic_id": "26c0b5dc5eeb9610f36feb7f18aa65d5",
       "match_based_id": "722dc77686fadee8af0020db33f48640cc2a3b3526491a05499a4db38b4b9e6fe9ecde5e861e4ddb1993ecd268f5ad5aa112bb7c6474a9ae74d283325be881ac_0",
       "repository": {
-        "name": "FlyS3c/appsec-demo-dotnet",
-        "url": "https://github.com/FlyS3c/appsec-demo-dotnet"
+        "name": "octo-org/appsec-demo-dotnet",
+        "url": "https://github.com/octo-org/appsec-demo-dotnet"
       },
-      "line_of_code_url": "https://github.com/FlyS3c/appsec-demo-dotnet/blob/724fc0c44b426176c5d898b8d82c80600df3becd/src/AppsecDemoDotnet/UserLookup.cs#L33",
+      "line_of_code_url": "https://github.com/octo-org/appsec-demo-dotnet/blob/724fc0c44b426176c5d898b8d82c80600df3becd/src/AppsecDemoDotnet/UserLookup.cs#L33",
       "first_seen_scan_id": 228762731,
       "state": "unresolved",
       "triage_state": "untriaged",

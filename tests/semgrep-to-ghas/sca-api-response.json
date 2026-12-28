@@ -6,10 +6,10 @@
             "syntactic_id": "9db9bfdc9a59550c6eb32a0723e2a4b8",
             "match_based_id": "903aef89d3ad500f1f9f55f87666439da7b9ee90031806df2c377e2226b019813351f6b0d63fdf817c9979d16b9e6997ed67ca5d378cb15dc73160c3003a83c6_0",
             "repository": {
-                "name": "FlyS3c/demo-consumer",
-                "url": "https://github.com/FlyS3c/demo-consumer"
+                "name": "octo-org/demo-consumer",
+                "url": "https://github.com/octo-org/demo-consumer"
             },
-            "line_of_code_url": "https://github.com/FlyS3c/demo-consumer/blob/f8feeef3ca5c70fff9200f998ff1bf9a21c1b852/src/Demo.Consumer/ServiceInfo.cs#L32",
+            "line_of_code_url": "https://github.com/octo-org/demo-consumer/blob/f8feeef3ca5c70fff9200f998ff1bf9a21c1b852/src/Demo.Consumer/ServiceInfo.cs#L32",
             "first_seen_scan_id": 232082754,
             "state": "unresolved",
             "triage_state": "untriaged",
@@ -60,7 +60,7 @@
                 "version": "12.0.2",
                 "ecosystem": "nuget",
                 "transitivity": "direct",
-                "lockfile_line_url": "https://github.com/FlyS3c/demo-consumer/blob/92fc60178d0dcb30cc204665bbaa65fcb6b7f8ee/src/Demo.Consumer/Demo.Consumer.csproj#L1"
+                "lockfile_line_url": "https://github.com/octo-org/demo-consumer/blob/92fc60178d0dcb30cc204665bbaa65fcb6b7f8ee/src/Demo.Consumer/Demo.Consumer.csproj#L1"
             },
             "fix_recommendations": [
                 {

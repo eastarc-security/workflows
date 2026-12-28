@@ -58,7 +58,7 @@ checkout required and nothing further.
     fetch-depth: 0
 
 - name: Semgrep — diff-aware, blocking
-  uses: FlyS3c/workflows/semgrep-scan@<sha> # v0.1.0
+  uses: eastarc-security/workflows/semgrep-scan@<sha> # v0.1.0
   with:
     label: SAST
     args: ci --code --no-suppress-errors --baseline-commit ${{ github.event.pull_request.base.sha }}

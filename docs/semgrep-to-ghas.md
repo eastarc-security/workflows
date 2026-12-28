@@ -61,7 +61,7 @@ jobs:
       security-events: write
       actions: read
     steps:
-      - uses: FlyS3c/workflows/semgrep-to-ghas@<sha> # v1.0.0
+      - uses: eastarc-security/workflows/semgrep-to-ghas@<sha> # v1.0.0
         with:
           deployment-slug: your-deployment
           semgrep-api-token: ${{ secrets.SEMGREP_API_TOKEN }}
@@ -89,10 +89,10 @@ of the same category, so two products sharing one would close each other's alert
 calls, two categories:
 
 ```yaml
-- uses: FlyS3c/workflows/semgrep-to-ghas@<sha> # code
+- uses: eastarc-security/workflows/semgrep-to-ghas@<sha> # code
   with: { issue-type: sast, category: semgrep-managed, ... }
 
-- uses: FlyS3c/workflows/semgrep-to-ghas@<sha> # supply chain
+- uses: eastarc-security/workflows/semgrep-to-ghas@<sha> # supply chain
   with: { issue-type: sca, category: semgrep-supply-chain, ... }
 ```
 

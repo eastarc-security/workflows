@@ -1,18 +1,18 @@
 # workflows
 
-*Composite GitHub Actions shared across FlyS3c repositories.*
+*Composite GitHub Actions shared across EastArc Security and FlyS3c repositories.*
 
 ---
 
 One place for the GitHub Actions logic that more than one of my repositories needs, so a fix lands
 once instead of being copied between projects. Actions here are **language-agnostic** — anything that
-only makes sense for .NET belongs in [`repo-template-dotnet`](https://github.com/FlyS3c/repo-template-dotnet).
+only makes sense for .NET belongs in [`repo-template-dotnet`](https://github.com/eastarc-security/repo-template-dotnet).
 
 Each action is a directory at the repository root. That path is part of how it is called, so directory
 names are permanent:
 
 ```yaml
-uses: FlyS3c/workflows/<action-name>@<sha> # vX.Y.Z
+uses: eastarc-security/workflows/<action-name>@<sha> # vX.Y.Z
 ```
 
 ---
@@ -29,8 +29,9 @@ uses: FlyS3c/workflows/<action-name>@<sha> # vX.Y.Z
 GitHub code scanning (the Security → Code scanning page) is free for **public** repositories. For
 **private** repositories it requires GitHub Code Security, which personal accounts cannot buy — so on a
 private personal repository the upload is rejected. Use it only from public repositories (for example
-`secarch-copilot`, which already has CodeQL there). Private repositories should use `semgrep-scan` alone
-and read findings in the Semgrep dashboard.
+`secarch-copilot`, which already has CodeQL there), or from private `eastarc-security` repositories if the
+organization adds GitHub Code Security. Otherwise use `semgrep-scan` alone and read findings in the
+Semgrep dashboard.
 
 `semgrep-scan` works everywhere, with either a `SEMGREP_APP_TOKEN` (`semgrep ci`, AppSec Platform) or
 no token at all (`semgrep scan --config …`, Community Edition).
@@ -39,9 +40,10 @@ no token at all (`semgrep scan --config …`, Community Edition).
 
 ## Consuming an action
 
-**This repository is private.** For other FlyS3c repositories to use it, it must have:
-*Settings → Actions → General → Access → "Accessible from repositories owned by the user 'FlyS3c'"*.
-Public repositories of mine can also use it under that setting; nobody else can.
+**This repository is public**, so repositories in `eastarc-security` and personal FlyS3c repositories
+can both call it. It holds no secrets — a caller passes its own `SEMGREP_APP_TOKEN` to the step that needs
+it. Only organization members with write access can change it; `main` and release tags are protected by
+rulesets; and callers pin a commit SHA, so no change reaches them until they choose to move the pin.
 
 **Pin by SHA, with the version in a trailing comment.** A tag can be moved; a SHA cannot. The comment is
 what makes the pin readable and what Dependabot rewrites when it bumps you.
@@ -56,7 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: FlyS3c/workflows/semgrep-scan@<sha> # v1.0.0
+      - uses: eastarc-security/workflows/semgrep-scan@<sha> # v1.0.0
         with:
           label: SAST
           args: ci --code --no-suppress-errors

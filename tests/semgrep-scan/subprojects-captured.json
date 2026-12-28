@@ -1,5 +1,5 @@
 {
-  "_source": "Verbatim `subprojects` from `semgrep ci --supply-chain --allow-local-builds --json-output`, semgrep 1.172.0, on FlyS3c/demo-consumer. push: run 236408426. pull_request: run 236408481, a diff-aware scan of a change that touched no dependency file.",
+  "_source": "Verbatim `subprojects` from `semgrep ci --supply-chain --allow-local-builds --json-output`, semgrep 1.172.0, on octo-org/demo-consumer. push: run 236408426. pull_request: run 236408481, a diff-aware scan of a change that touched no dependency file.",
   "push": [
     {
       "dependency_sources": [
