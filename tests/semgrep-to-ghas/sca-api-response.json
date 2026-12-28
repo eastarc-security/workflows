@@ -1,0 +1,77 @@
+{
+    "findings": [
+        {
+            "id": 975487911,
+            "ref": "refs/heads/main",
+            "syntactic_id": "9db9bfdc9a59550c6eb32a0723e2a4b8",
+            "match_based_id": "903aef89d3ad500f1f9f55f87666439da7b9ee90031806df2c377e2226b019813351f6b0d63fdf817c9979d16b9e6997ed67ca5d378cb15dc73160c3003a83c6_0",
+            "repository": {
+                "name": "FlyS3c/demo-consumer",
+                "url": "https://github.com/FlyS3c/demo-consumer"
+            },
+            "line_of_code_url": "https://github.com/FlyS3c/demo-consumer/blob/f8feeef3ca5c70fff9200f998ff1bf9a21c1b852/src/Demo.Consumer/ServiceInfo.cs#L32",
+            "first_seen_scan_id": 232082754,
+            "state": "unresolved",
+            "triage_state": "untriaged",
+            "status": "open",
+            "confidence": "high",
+            "created_at": "2026-09-22T16:12:52.418749Z",
+            "relevant_since": "2026-09-24T06:50:23.566470Z",
+            "rule_name": "ssc-5ddece75-6a4d-4392-a59a-82dfffb92e98",
+            "rule_message": "Affected versions of Newtonsoft.Json are vulnerable to Improper Handling of Exceptional Conditions. Newtonsoft.Json improperly handles expressions with high nesting levels, leading to a StackOverflowException or high CPU and RAM usage, resulting in Denial of Service (DoS). This issue can be mitigated globally by setting the `MaxDepth` parameter in the `JsonSerializerSettings` (See advisory for details).",
+            "location": {
+                "file_path": "src/Demo.Consumer/ServiceInfo.cs",
+                "line": 32,
+                "column": 9,
+                "end_line": 32,
+                "end_column": 64
+            },
+            "state_updated_at": "2026-09-24T06:50:23.589636Z",
+            "categories": [
+                "security"
+            ],
+            "rule": {
+                "name": "ssc-5ddece75-6a4d-4392-a59a-82dfffb92e98",
+                "message": "Affected versions of Newtonsoft.Json are vulnerable to Improper Handling of Exceptional Conditions. Newtonsoft.Json improperly handles expressions with high nesting levels, leading to a StackOverflowException or high CPU and RAM usage, resulting in Denial of Service (DoS). This issue can be mitigated globally by setting the `MaxDepth` parameter in the `JsonSerializerSettings` (See advisory for details).",
+                "confidence": "high",
+                "category": "security",
+                "vulnerability_classes": [
+                    "Other"
+                ],
+                "cwe_names": [
+                    "CWE-755: Improper Handling of Exceptional Conditions"
+                ],
+                "owasp_names": [
+                    "A06:2021 - Vulnerable and Outdated Components",
+                    "A10:2025 - Mishandling of Exceptional Conditions"
+                ],
+                "subcategories": []
+            },
+            "severity": "high",
+            "vulnerability_identifier": "CVE-2024-21907",
+            "reachability": "reachable",
+            "reachable_condition": "",
+            "epss_score": {
+                "score": 0.32908,
+                "percentile": 0.983
+            },
+            "found_dependency": {
+                "package": "Newtonsoft.Json",
+                "version": "12.0.2",
+                "ecosystem": "nuget",
+                "transitivity": "direct",
+                "lockfile_line_url": "https://github.com/FlyS3c/demo-consumer/blob/92fc60178d0dcb30cc204665bbaa65fcb6b7f8ee/src/Demo.Consumer/Demo.Consumer.csproj#L1"
+            },
+            "fix_recommendations": [
+                {
+                    "package": "Newtonsoft.Json",
+                    "version": "13.0.1"
+                }
+            ],
+            "is_malicious": false,
+            "review_comments": [],
+            "usage": null,
+            "external_ticket": null
+        }
+    ]
+}

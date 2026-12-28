@@ -1,0 +1,22 @@
+# Configuration only. Nothing here is packaged or published — the Python in this
+# repository ships inside composite actions and is run by path, not imported.
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+  "E", # pycodestyle
+  "F", # pyflakes
+  "W", # pycodestyle warnings
+  "I", # import sorting
+  "N", # naming
+  "UP", # pyupgrade
+  "B", # bugbear
+  "SIM", # simplify
+  "RUF", # ruff-specific
+]
+
+[tool.ty.environment]
+python-version = "3.13"

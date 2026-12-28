@@ -1,0 +1,89 @@
+# Pulls open Semgrep Managed Scan findings for one repository and ref, converts
+# them to SARIF, and uploads them to GitHub code scanning.
+#
+# Language-agnostic by construction: it reads findings Semgrep has already
+# produced on its own platform, so nothing here knows what the repository is
+# written in. That is why it lives in the shared actions repository rather than
+# beside any one language's template.
+#
+# This does NOT scan. It takes seconds and cannot fail a build.
+#
+# WHY AN ACTION RATHER THAN STEPS IN A REUSABLE WORKFLOW: the conversion is a
+# real Python file, and a reusable workflow cannot reach a file sitting beside
+# it — `actions/checkout` inside one checks out the CALLER, and relative `./`
+# paths resolve against the caller too. A composite action's own files arrive at
+# $GITHUB_ACTION_PATH with no checkout at all, which is what lets the script
+# travel. Verified on this instance.
+#
+# RUNNER REQUIREMENT: `python3` on PATH, so a Linux or macOS runner. GitHub's
+# ubuntu images ship it; a self-hosted runner may not. Windows names the
+# interpreter `python` and is not supported.
+#
+# CALLER REQUIREMENT: the calling job must grant `security-events: write` and,
+# in a private repository, `actions: read`. See README.md.
+name: Semgrep managed findings to code scanning
+description: Convert Semgrep Managed Scan findings to SARIF and upload them to code scanning.
+
+inputs:
+  deployment-slug:
+    description: Semgrep deployment slug — the organization's identifier in the Semgrep console.
+    required: true
+  semgrep-api-token:
+    description: >-
+      Semgrep token with WEB API scope. The agent token used by `semgrep ci` has
+      a different scope and returns 401 here, which this fails on rather than
+      treating as an empty result.
+    required: true
+  ref:
+    description: Fully-qualified ref to pull findings for, e.g. refs/heads/main.
+    required: true
+  issue-type:
+    description: >-
+      Which product's findings to publish — `sast` (Code) or `sca` (Supply
+      Chain). The API's own default is `sast`, so this is SENT rather than
+      omitted: leaving it off is why Supply Chain findings never reached GitHub.
+    required: false
+    default: sast
+  category:
+    description: >-
+      SARIF category these alerts live under. MUST differ per product: code
+      scanning closes any alert absent from a later upload of the same category,
+      so two products sharing one would close each other's alerts on every run.
+      Changing it for an existing repository closes its alerts and reopens them
+      as new, losing triage history.
+    required: false
+    default: semgrep-managed
+
+runs:
+  using: composite
+  steps:
+    # Fails on any non-2xx from Semgrep rather than continuing with an empty
+    # list. That distinction is load-bearing: alerts close by being ABSENT from a
+    # later upload, so an empty upload closes every open alert. A 401 that
+    # produced an empty list would silently mark real vulnerabilities as fixed.
+    - name: Fetch findings and convert to SARIF
+      shell: bash --noprofile --norc -Eeuo pipefail {0}
+      env:
+        SEMGREP_DEPLOYMENT_SLUG: ${{ inputs.deployment-slug }}
+        SEMGREP_API_TOKEN: ${{ inputs.semgrep-api-token }}
+        SEMGREP_REF: ${{ inputs.ref }}
+        SEMGREP_ISSUE_TYPE: ${{ inputs.issue-type }}
+        # runner.temp, not the workspace: there is no checkout, so the workspace
+        # is empty and writing there would be misleading.
+        SARIF_OUTPUT: ${{ runner.temp }}/semgrep.sarif
+      run: python3 "$GITHUB_ACTION_PATH/semgrep_to_sarif.py"
+
+    # `category` keeps these alerts in their own namespace. Two tools sharing a
+    # category close each other's alerts on every run, so this must not collide
+    # with whatever CodeQL or another scanner uses in the calling repository.
+    #
+    # `ref` and `sha` are passed explicitly because there is no checkout for the
+    # action to infer them from. They must agree with each other — findings from
+    # one ref attributed to another commit land on the wrong code.
+    - name: Upload to code scanning
+      uses: github/codeql-action/upload-sarif@b96794f015dfd88f77b49b1c93e0fa7110f94c63 # v4.38.0
+      with:
+        sarif_file: ${{ runner.temp }}/semgrep.sarif
+        category: ${{ inputs.category }}
+        ref: ${{ inputs.ref }}
+        sha: ${{ github.sha }}

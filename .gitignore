@@ -1,0 +1,16 @@
+# Python tooling
+.venv/
+__pycache__/
+.ruff_cache/
+
+# Downloaded by CI; never committed
+/actionlint
+/actionlint_*.tar.gz
+
+# Converter output, if the script is run by hand outside a runner
+semgrep.sarif
+
+# OS scratch files
+.DS_Store
+Thumbs.db
+desktop.ini

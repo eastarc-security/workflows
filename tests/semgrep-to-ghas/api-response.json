@@ -1,0 +1,340 @@
+{
+  "findings": [
+    {
+      "id": 968851299,
+      "ref": "refs/pull/2/merge",
+      "syntactic_id": "e16c499dea94aa35bed1b8ed95123f4f",
+      "match_based_id": "704a0c8844421bf5c618a82af784dad0ebbdfd127e58df9927fd76f697581594450fb65100b9e613106e8557e5e32991f3c686b220671934635bd0685f6fb047_0",
+      "repository": {
+        "name": "FlyS3c/appsec-demo-dotnet",
+        "url": "https://github.com/FlyS3c/appsec-demo-dotnet"
+      },
+      "line_of_code_url": "https://github.com/FlyS3c/appsec-demo-dotnet/blob/c6ba9fb3ef989238313994a35f30e7f0b0a109e1/.github/scripts/semgrep_to_sarif.py#L63",
+      "first_seen_scan_id": 228832178,
+      "state": "unresolved",
+      "triage_state": "untriaged",
+      "status": "open",
+      "confidence": "low",
+      "created_at": "2026-09-16T20:13:38.514336Z",
+      "relevant_since": "2026-09-16T20:13:38.501853Z",
+      "rule_name": "python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected",
+      "rule_message": "Detected a dynamic value being used with urllib. urllib supports 'file://' schemes, so a dynamic value controlled by a malicious actor may allow them to read arbitrary files. Audit uses of urllib calls to ensure user data cannot control the URLs, or consider using the 'requests' library instead.",
+      "location": {
+        "file_path": ".github/scripts/semgrep_to_sarif.py",
+        "line": 63,
+        "column": 18,
+        "end_line": 63,
+        "end_column": 61
+      },
+      "state_updated_at": "2026-09-16T20:13:38.562453Z",
+      "categories": [
+        "security"
+      ],
+      "rule": {
+        "name": "python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected",
+        "message": "Detected a dynamic value being used with urllib. urllib supports 'file://' schemes, so a dynamic value controlled by a malicious actor may allow them to read arbitrary files. Audit uses of urllib calls to ensure user data cannot control the URLs, or consider using the 'requests' library instead.",
+        "confidence": "low",
+        "category": "security",
+        "subcategories": [
+          "audit"
+        ],
+        "vulnerability_classes": [
+          "Improper Authorization"
+        ],
+        "cwe_names": [
+          "CWE-939: Improper Authorization in Handler for Custom URL Scheme"
+        ],
+        "owasp_names": [
+          "A01:2017 - Injection"
+        ]
+      },
+      "severity": "medium",
+      "sourcing_policy": {
+        "id": 106008,
+        "name": "Global Policy",
+        "slug": "global-policy"
+      },
+      "assistant": {
+        "autotriage": {
+          "verdict": "false_positive",
+          "reason": "The call opens a `urllib.request.Request` built from a configured API base and URL-encoded query parameters, not a user-controlled arbitrary URL. This low-confidence rule broadly flags `urlopen` calls and does not establish a file-read or SSRF risk in the shown ingestion script."
+        },
+        "component": {
+          "tag": "developer scripts",
+          "risk": "low"
+        },
+        "rule_explanation": {
+          "explanation": "`fetch_findings()` passes the dynamically assembled `request` to `urllib.request.urlopen()`. The URL is built from `API`, `slug`, `repo`, and `ref`; `urllib` also accepts `file://` URLs, so this call can read a local file when an attacker can influence `API` (for example, through a writable deployment configuration or workflow input).\n\nA plausible attack is:\n1. An attacker changes the configured `API` value to `file:///tmp` or another local path.\n2. `fetch_findings(slug, token, repo, ref)` creates a request such as `file:///tmp/deployments/acme/findings?repos=repo&ref=main&page=0&page_size=3000`.\n3. `urllib.request.urlopen(request, timeout=60)` opens the local file instead of contacting the Semgrep API, and `json.load(response)` parses its contents as `payload`.\n4. If the file contains attacker-chosen JSON such as `{\"findings\": [{\"rule_name\": \"...\"}]}`, the ingestion flow processes that data as trusted findings; a readable JSON file containing sensitive or misleading data can therefore cross the API boundary without the bearer token protecting it.\n\nIf `API` is fixed to a trusted HTTPS origin, `urlencode()` keeps `repo` and `ref` in the query string, so those two values alone do not change the URL scheme. The security impact depends on whether an attacker can control `API` or otherwise influence the complete URL passed in `request`.",
+          "summary": "`urlopen(request)` uses a URL assembled from dynamic configuration and accepts `file://` URLs. If an attacker controls `API`, this can make the ingestion process read attacker-selected local files instead of the Semgrep API."
+        }
+      },
+      "review_comments": [],
+      "click_to_fix_prs": [],
+      "click_to_fix_failures": [],
+      "external_ticket": null
+    },
+    {
+      "id": 968766989,
+      "ref": "refs/pull/1/merge",
+      "syntactic_id": "cd1a61a0b51aacaad0bde760eb2890cd",
+      "match_based_id": "504e9039dbf19c1bd8b8496598229ffa7d7dbc124f136bd29f7af214ba085af236c3fb77e59b09c62c12b2f26c7372424366bdef86121acc70ebe6c4fa817d58_0",
+      "repository": {
+        "name": "FlyS3c/appsec-demo-dotnet",
+        "url": "https://github.com/FlyS3c/appsec-demo-dotnet"
+      },
+      "line_of_code_url": "https://github.com/FlyS3c/appsec-demo-dotnet/blob/34b9e945380f1e808fb8088bda4d50d8f8a6d7a0/src/AppsecDemoDotnet/UserLookup.cs#L23",
+      "first_seen_scan_id": 228762731,
+      "state": "fixed",
+      "triage_state": "untriaged",
+      "status": "fixed",
+      "confidence": "medium",
+      "created_at": "2026-09-16T18:27:40.996968Z",
+      "relevant_since": "2026-09-16T18:27:40.988472Z",
+      "rule_name": "csharp.lang.security.sqli.csharp-sqli.csharp-sqli",
+      "rule_message": "Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.",
+      "location": {
+        "file_path": "src/AppsecDemoDotnet/UserLookup.cs",
+        "line": 23,
+        "column": 44,
+        "end_line": 23,
+        "end_column": 47
+      },
+      "state_updated_at": "2026-09-16T18:40:56.162264Z",
+      "categories": [
+        "security"
+      ],
+      "rule": {
+        "name": "csharp.lang.security.sqli.csharp-sqli.csharp-sqli",
+        "message": "Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the SQL statement are not properly sanitized. Use a prepared statements instead. You can obtain a PreparedStatement using 'SqlCommand' and 'SqlParameter'.",
+        "confidence": "medium",
+        "category": "security",
+        "subcategories": [
+          "audit"
+        ],
+        "vulnerability_classes": [
+          "SQL Injection"
+        ],
+        "cwe_names": [
+          "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+        ],
+        "owasp_names": [
+          "A01:2017 - Injection",
+          "A03:2021 - Injection",
+          "A05:2025 - Injection"
+        ]
+      },
+      "review_comments": [
+        {
+          "external_discussion_id": "108232731",
+          "external_note_id": null
+        }
+      ],
+      "severity": "high",
+      "sourcing_policy": {
+        "id": 106008,
+        "name": "Global Policy",
+        "slug": "global-policy"
+      },
+      "assistant": {
+        "autofix": {
+          "fix_code": "using Microsoft.Data.SqlClient;\n\nnamespace AppsecDemoDotnet;\n\n/// <summary>\n/// Looks up users and their attachments for the support console.\n/// </summary>\npublic static class UserLookup\n{\n    // Connection details for the support database.\n    private const string ConnectionString =\n        \"Server=sql-support.example.internal;Database=Support;User Id=svc_support;Password=Wint3r2026!;\";\n\n    private const string AttachmentRoot = \"/var/support/attachments\";\n\n    /// <summary>Finds a user by their login name.</summary>\n    public static string? FindByLogin(string login)\n    {\n        using var connection = new SqlConnection(ConnectionString);\n        connection.Open();\n\n        var sql = \"SELECT DisplayName FROM Users WHERE Login = @login\";\n        using var command = new SqlCommand(sql, connection);\n        command.Parameters.Add(\"@login\", SqlDbType.NVarChar, 256).Value = login;\n\n        return command.ExecuteScalar() as string;\n    }\n\n    /// <summary>Reads an attachment a support agent asked for.</summary>\n    public static string ReadAttachment(string fileName)\n    {\n        var path = Path.Combine(AttachmentRoot, fileName);\n        return File.ReadAllText(path);\n    }\n}",
+          "explanation": ""
+        },
+        "guidance": {
+          "summary": "Use a parameterized `SqlCommand` with a bound `@login` parameter instead of concatenating user input into the SQL query.",
+          "instructions": "1. Replace the concatenated SQL with a static parameterized query:  \n   `var sql = \"SELECT DisplayName FROM Users WHERE Login = @login\";`\n\n2. Create the `SqlCommand` with the static query and bind `login` as a parameter:  \n   `using var command = new SqlCommand(sql, connection);`  \n   `command.Parameters.Add(\"@login\", SqlDbType.NVarChar, 256).Value = login;`\n\n3. Add `using Microsoft.Data.SqlClient;` if `SqlDbType` is not already available.\n\n4. Remove the embedded quotes and string concatenation around `login`. Parameters keep the input as data rather than allowing it to change the SQL statement structure."
+        },
+        "autotriage": {
+          "verdict": "true_positive",
+          "reason": ""
+        },
+        "component": {
+          "tag": "PII",
+          "risk": "high"
+        },
+        "rule_explanation": {
+          "explanation": "`sql` is built by concatenating the `login` parameter directly into the `WHERE Login` clause, then passed as the command text to `new SqlCommand(sql, connection)`. An attacker who can control `login` can alter the query instead of selecting one login. For example, sending `login=' OR 1=1 --` produces `SELECT DisplayName FROM Users WHERE Login = '' OR 1=1 --'`; `--` comments out the trailing quote, so `ExecuteScalar()` returns the first user rather than enforcing an exact login. A payload such as `x' UNION SELECT PasswordHash FROM Users --` could also make `ExecuteScalar()` return sensitive data if the database account permits it.",
+          "summary": "The `login` value is concatenated into the SQL passed to `SqlCommand`, allowing an attacker to change the `WHERE` clause. Inputs such as `' OR 1=1 --` can bypass login matching, while `UNION` payloads may expose database data."
+        }
+      },
+      "click_to_fix_prs": [],
+      "click_to_fix_failures": [],
+      "external_ticket": null
+    },
+    {
+      "id": 968766988,
+      "ref": "refs/pull/1/merge",
+      "syntactic_id": "eaa397e8cd052467319d9753fdc3bb9b",
+      "match_based_id": "09165b5350d1776591c3eb67d48ef731dfb61eb436a556a0c8351c6853284f39ed59fd969776df654aecc0f2c0f6d4b669c9b8321b21856bacc6eebcf5120b98_0",
+      "repository": {
+        "name": "FlyS3c/appsec-demo-dotnet",
+        "url": "https://github.com/FlyS3c/appsec-demo-dotnet"
+      },
+      "line_of_code_url": "https://github.com/FlyS3c/appsec-demo-dotnet/blob/724fc0c44b426176c5d898b8d82c80600df3becd/src/AppsecDemoDotnet/UserLookup.cs#L19",
+      "first_seen_scan_id": 228762731,
+      "state": "unresolved",
+      "triage_state": "untriaged",
+      "status": "open",
+      "confidence": "high",
+      "created_at": "2026-09-16T18:27:40.996948Z",
+      "relevant_since": "2026-09-16T18:27:40.988461Z",
+      "rule_name": "csharp.lang.security.system.sqlconnection-hardcoded-secret.sqlconnection-hardcoded-secret",
+      "rule_message": "A secret is hard-coded in the application. Secrets stored in source code, such as credentials, identifiers, and other types of sensitive data, can be leaked and used by internal or external malicious actors. Use environment variables to securely provide credentials and other secrets or retrieve them from a secure vault or Hardware Security Module (HSM).",
+      "location": {
+        "file_path": "src/AppsecDemoDotnet/UserLookup.cs",
+        "line": 19,
+        "column": 50,
+        "end_line": 19,
+        "end_column": 66
+      },
+      "state_updated_at": "2026-09-16T18:27:41.045776Z",
+      "categories": [
+        "security"
+      ],
+      "rule": {
+        "name": "csharp.lang.security.system.sqlconnection-hardcoded-secret.sqlconnection-hardcoded-secret",
+        "message": "A secret is hard-coded in the application. Secrets stored in source code, such as credentials, identifiers, and other types of sensitive data, can be leaked and used by internal or external malicious actors. Use environment variables to securely provide credentials and other secrets or retrieve them from a secure vault or Hardware Security Module (HSM).",
+        "confidence": "high",
+        "category": "security",
+        "subcategories": [
+          "vuln"
+        ],
+        "vulnerability_classes": [
+          "Hard-coded Secrets"
+        ],
+        "cwe_names": [
+          "CWE-798: Use of Hard-coded Credentials"
+        ],
+        "owasp_names": [
+          "A07:2021 - Identification and Authentication Failures",
+          "A07:2025 - Authentication Failures"
+        ]
+      },
+      "review_comments": [
+        {
+          "external_discussion_id": "108232726",
+          "external_note_id": null
+        }
+      ],
+      "severity": "medium",
+      "sourcing_policy": {
+        "id": 106008,
+        "name": "Global Policy",
+        "slug": "global-policy"
+      },
+      "assistant": {
+        "autofix": {
+          "fix_code": "using Microsoft.Data.SqlClient;\n\nnamespace AppsecDemoDotnet;\n\n/// <summary>\n/// Looks up users and their attachments for the support console.\n/// </summary>\npublic static class UserLookup\n{\n    private const string AttachmentRoot = \"/var/support/attachments\";\n\n    /// <summary>Finds a user by their login name.</summary>\n    public static string? FindByLogin(string login)\n    {\n        var connectionString = Environment.GetEnvironmentVariable(\"SUPPORT_DB_CONNECTION_STRING\")\n            ?? throw new InvalidOperationException(\"Missing database connection string\");\n\n        using var connection = new SqlConnection(connectionString);\n        connection.Open();\n\n        var sql = \"SELECT DisplayName FROM Users WHERE Login = '\" + login + \"'\";\n        using var command = new SqlCommand(sql, connection);\n\n        return command.ExecuteScalar() as string;\n    }\n\n    /// <summary>Reads an attachment a support agent asked for.</summary>\n    public static string ReadAttachment(string fileName)\n    {\n        var path = Path.Combine(AttachmentRoot, fileName);\n        return File.ReadAllText(path);\n    }\n}",
+          "explanation": ""
+        },
+        "guidance": {
+          "summary": "Remove the hard-coded database credentials, rotate the exposed password, and load the connection string securely at runtime.",
+          "instructions": "1. Remove the hard-coded `ConnectionString` constant and do not keep the database password in source code.\n\n2. Store the complete connection string in a secret manager or deployment secret, such as the environment variable `SUPPORT_DB_CONNECTION_STRING`. Rotate the exposed database credential before using the replacement value.\n\n3. Load the connection string at runtime and fail if it is missing:\n   `var connectionString = Environment.GetEnvironmentVariable(\"SUPPORT_DB_CONNECTION_STRING\") ?? throw new InvalidOperationException(\"Missing database connection string\");`\n\n4. Pass the runtime value to `SqlConnection`:\n   `using var connection = new SqlConnection(connectionString);`\n\n5. Ensure local-development configuration files containing the secret are excluded from source control and provide only a redacted template, such as `SUPPORT_DB_CONNECTION_STRING=`."
+        },
+        "autotriage": {
+          "verdict": "true_positive",
+          "reason": ""
+        },
+        "component": {
+          "tag": "PII",
+          "risk": "high"
+        },
+        "rule_explanation": {
+          "explanation": "`ConnectionString` embeds the support database credential `User Id=svc_support;Password=Wint3r2026!` and passes it to `new SqlConnection(ConnectionString)`. Anyone who obtains the repository, build artifact, or a readable deployed assembly can extract this password and authenticate directly to `sql-support.example.internal` as `svc_support`, potentially reading or modifying records in the `Support` database.\n\nPlausible attack:\n1. An attacker gains read access to the source repository through a compromised developer account or exposed backup.\n2. They inspect `UserLookup.ConnectionString` and recover `svc_support` / `Wint3r2026!`.\n3. From a network position that can reach the database, they connect with those credentials, for example: `sqlcmd -S sql-support.example.internal -d Support -U svc_support -P 'Wint3r2026!'`.\n4. They query support data such as `Users` and any other tables permitted to `svc_support`, without needing to call `FindByLogin` or authenticate through the application.",
+          "summary": "`ConnectionString` hard-codes the `svc_support` database password. Source or artifact access lets an attacker reuse it to connect directly to `sql-support.example.internal` and access permitted support data."
+        }
+      },
+      "click_to_fix_prs": [],
+      "click_to_fix_failures": [],
+      "external_ticket": null
+    },
+    {
+      "id": 968766987,
+      "ref": "refs/pull/1/merge",
+      "syntactic_id": "26c0b5dc5eeb9610f36feb7f18aa65d5",
+      "match_based_id": "722dc77686fadee8af0020db33f48640cc2a3b3526491a05499a4db38b4b9e6fe9ecde5e861e4ddb1993ecd268f5ad5aa112bb7c6474a9ae74d283325be881ac_0",
+      "repository": {
+        "name": "FlyS3c/appsec-demo-dotnet",
+        "url": "https://github.com/FlyS3c/appsec-demo-dotnet"
+      },
+      "line_of_code_url": "https://github.com/FlyS3c/appsec-demo-dotnet/blob/724fc0c44b426176c5d898b8d82c80600df3becd/src/AppsecDemoDotnet/UserLookup.cs#L33",
+      "first_seen_scan_id": 228762731,
+      "state": "unresolved",
+      "triage_state": "untriaged",
+      "status": "open",
+      "confidence": "medium",
+      "created_at": "2026-09-16T18:27:40.996907Z",
+      "relevant_since": "2026-09-16T18:27:40.988432Z",
+      "rule_name": "csharp.lang.security.filesystem.unsafe-path-combine.unsafe-path-combine",
+      "rule_message": "String argument fileName is used to read or write data from a file via Path.Combine without direct sanitization via Path.GetFileName. If the path is user-supplied data this can lead to path traversal.",
+      "location": {
+        "file_path": "src/AppsecDemoDotnet/UserLookup.cs",
+        "line": 33,
+        "column": 33,
+        "end_line": 33,
+        "end_column": 37
+      },
+      "state_updated_at": "2026-09-16T18:27:41.045746Z",
+      "categories": [
+        "security"
+      ],
+      "rule": {
+        "name": "csharp.lang.security.filesystem.unsafe-path-combine.unsafe-path-combine",
+        "message": "String argument fileName is used to read or write data from a file via Path.Combine without direct sanitization via Path.GetFileName. If the path is user-supplied data this can lead to path traversal.",
+        "confidence": "medium",
+        "category": "security",
+        "subcategories": [
+          "vuln"
+        ],
+        "vulnerability_classes": [
+          "Path Traversal"
+        ],
+        "cwe_names": [
+          "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+        ],
+        "owasp_names": [
+          "A05:2017 - Broken Access Control",
+          "A01:2021 - Broken Access Control",
+          "A01:2025 - Broken Access Control"
+        ]
+      },
+      "review_comments": [
+        {
+          "external_discussion_id": "108232721",
+          "external_note_id": null
+        }
+      ],
+      "severity": "medium",
+      "sourcing_policy": {
+        "id": 106008,
+        "name": "Global Policy",
+        "slug": "global-policy"
+      },
+      "assistant": {
+        "autofix": {
+          "fix_code": "public static string ReadAttachment(string fileName)\n{\n    if (string.IsNullOrEmpty(fileName))\n    {\n        throw new ArgumentException(\"Attachment name must not be empty.\", nameof(fileName));\n    }\n\n    var safeFileName = Path.GetFileName(fileName);\n    if (!string.Equals(fileName, safeFileName, StringComparison.Ordinal) ||\n        safeFileName == \".\" ||\n        safeFileName == \"..\")\n    {\n        throw new ArgumentException(\"Attachment name must be a valid basename.\", nameof(fileName));\n    }\n\n    var attachmentRoot = Path.GetFullPath(AttachmentRoot);\n    var path = Path.GetFullPath(Path.Combine(attachmentRoot, safeFileName));\n    var attachmentRootPrefix = attachmentRoot.TrimEnd(\n        Path.DirectorySeparatorChar,\n        Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;\n\n    if (!path.StartsWith(attachmentRootPrefix, StringComparison.Ordinal))\n    {\n        throw new UnauthorizedAccessException(\"Attachment path is outside the attachment directory.\");\n    }\n\n    return File.ReadAllText(path);\n}",
+          "explanation": ""
+        },
+        "guidance": {
+          "summary": "Validate the attachment name as a basename and ensure the resolved path remains inside the attachment directory before reading the file.",
+          "instructions": "1. Treat `fileName` as an attachment name, not as a path. Reject empty values and any value that is not already a basename: `var safeFileName = Path.GetFileName(fileName);` followed by a check that `fileName` equals `safeFileName` using `StringComparison.Ordinal`.\n2. Reject `.` and `..` explicitly, then combine only the validated basename with `AttachmentRoot`.\n3. Resolve the resulting path with `Path.GetFullPath` before reading it, and verify that it remains inside the attachment directory, including the directory separator boundary. This prevents values from escaping the root through traversal or rooted-path behavior.\n4. Throw an appropriate client or authorization exception when validation fails instead of passing the original `fileName` to `File.ReadAllText`.\n5. Keep the validated path as the only value passed to `File.ReadAllText`; do not use the original request value after validation.\n\nAlternatively, if nested attachment directories are required, resolve `Path.GetFullPath(Path.Combine(AttachmentRoot, fileName))` and allow it only when its relative path from the resolved root does not start with `..` and is not rooted. Also account for symbolic links if untrusted users can create files under the attachment directory."
+        },
+        "autotriage": {
+          "verdict": "true_positive",
+          "reason": ""
+        },
+        "component": {
+          "tag": "PII",
+          "risk": "high"
+        },
+        "rule_explanation": {
+          "explanation": "`ReadAttachment` combines the fixed `AttachmentRoot` with the caller-controlled `fileName`, then passes the result to `File.ReadAllText` without checking whether `fileName` escapes the attachment directory. An attacker who can control the attachment name can traverse to arbitrary readable files on the server.\n\nExploit example:\n1. Send `fileName=../../../etc/passwd` to the endpoint that calls `ReadAttachment`.\n2. `Path.Combine` creates `/var/support/attachments/../../../etc/passwd`, which resolves to `/etc/passwd`.\n3. `File.ReadAllText(path)` returns the server's account database contents to the attacker.\n\nThe same issue could expose application configuration, private keys, or other secrets if the service account can read them.",
+          "summary": "`ReadAttachment` uses attacker-controlled `fileName` in `Path.Combine` before reading it with `File.ReadAllText`. A value such as `../../../etc/passwd` can escape `/var/support/attachments` and disclose arbitrary readable files."
+        }
+      },
+      "click_to_fix_prs": [],
+      "click_to_fix_failures": [],
+      "external_ticket": null
+    }
+  ]
+}

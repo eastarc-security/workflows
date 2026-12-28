@@ -1,0 +1,69 @@
+# Keeps this repository's own pins current. These actions tell every consuming
+# repository to pin by SHA and let Dependabot maintain it; a shared actions
+# repository that does not follow its own rule is not credible.
+version: 2
+
+updates:
+  # `directories`, not `directory: /`. The github-actions ecosystem reads
+  # `.github/workflows/` plus an `action.yml` in each directory it is pointed at
+  # — and the whole product of this repository is `action.yml` files in
+  # subdirectories. A bare `/` would update CI here and silently ignore the SHA
+  # pins inside the actions themselves.
+  #
+  # ONE ENTRY PER ACTION, listed by hand. A `/**` glob would scale without edits
+  # but fails closed if this instance does not support it: Dependabot reports the
+  # error on a page nobody visits, and the only symptom is pins quietly going
+  # stale. Adding an action means adding a line here — the checklist in README.md
+  # says so.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /semgrep-scan
+      - /semgrep-to-ghas
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    # Wait before adopting a brand-new release; malicious versions are usually
+    # detected and yanked within days. Security updates are exempt.
+    cooldown:
+      default-days: 7
+    labels:
+      - dependencies
+      - github-actions
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels:
+      - dependencies
+      - python
+    groups:
+      tooling:
+        patterns:
+          - "*"
+
+# KNOWN GAP — not fixable with Dependabot.
+#
+# actionlint is pinned by version and SHA256 inside a `run:` step in
+# .github/workflows/ci.yml. Dependabot updates manifests, not a `curl` inside a
+# shell step, and actionlint publishes no manifest this repository consumes. It
+# is bumped by hand, which means updating BOTH the version and the checksum from
+# the release's `actionlint_<version>_checksums.txt`.
+#
+# `semgrep` is pinned by version inside a `pip install` in semgrep-scan/action.yml
+# and has the same problem for a different reason: that step runs in the CALLING
+# repository's checkout, where requirements-dev.txt does not exist, so the pin
+# cannot move into a manifest Dependabot reads. It is bumped by hand, and the
+# action's `version` input exists so a caller can move ahead of this repository
+# without waiting for a release.
+#
+# Everything else — ruff, ty, zizmor — lives in requirements-dev.txt above
+# precisely so it does not share this fate.

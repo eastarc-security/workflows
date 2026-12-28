@@ -1,0 +1,153 @@
+# Runs `semgrep` at a pinned version and turns its exit code into a build result.
+#
+# Language-agnostic by construction: the caller supplies the whole invocation, so
+# nothing here knows whether it is scanning C#, TypeScript or anything else, or
+# whether it is running SAST or supply chain. That is why it lives in the shared
+# actions repository rather than beside one language's template.
+#
+# WHAT IT IS FOR. Semgrep reports a finding and a broken scanner with the same
+# non-zero shape, and every caller otherwise repeats the same exit-code table in
+# its own words. A second copy is a copy that drifts, and one already did — a
+# supply-chain scan exited 0 on a tool failure in one branch of a workflow and 1
+# in another branch of the same file.
+#
+# WHY AN ACTION RATHER THAN STEPS IN A REUSABLE WORKFLOW: classification is a
+# real Python file, and a reusable workflow cannot reach a file sitting beside
+# it — `actions/checkout` inside one checks out the CALLER, and relative `./`
+# paths resolve against the caller too. A composite action's own files arrive at
+# $GITHUB_ACTION_PATH with no checkout at all.
+#
+# CALLER REQUIREMENTS. A checkout must already be present; this does not make
+# one, because what to check out differs per caller — `semgrep ci` runs its own
+# git fetch for the baseline and fails without credentials, while a scan that
+# does not diff needs none. Any toolchain the scan resolves with (a .NET SDK for
+# supply chain, say) must also already be set up.
+#
+# RUNNER REQUIREMENT: `python3` on PATH, so a Linux or macOS runner.
+name: Semgrep scan
+description: Run Semgrep at a pinned version and classify its exit code into a build result.
+
+inputs:
+  args:
+    description: >-
+      Everything after `semgrep`, e.g. `ci --code --no-suppress-errors`. Word-split
+      by the shell, which is intended. TIER 3 ONLY — this reaches a command line,
+      so it must never carry a value originating in a calling repository.
+    required: true
+  label:
+    description: >-
+      What this scan is called in annotations and the step summary, e.g. SAST or
+      SCA. A role rather than a vendor: required status checks match on names.
+    required: true
+  semgrep-app-token:
+    description: >-
+      Semgrep AppSec Platform token, for `semgrep ci`. Omit for Community Edition
+      rulesets, which need no account.
+    required: false
+    default: ''
+  fail-on-findings:
+    description: >-
+      Fail the step when Semgrep reports findings. True on a pull request, which
+      blocks only what that change introduces; false where the same scan reports a
+      pre-existing backlog that must not block.
+    required: false
+    default: 'true'
+  fail-on-tool-error:
+    description: >-
+      Fail the step when Semgrep could not scan at all. Leave true unless a
+      passing check can be told apart from a clean one some other way — the
+      annotation is always emitted, but only this makes the build red.
+    required: false
+    default: 'true'
+  findings-hint:
+    description: Replaces the generic findings message. Say what blocks and what does not.
+    required: false
+    default: ''
+  tool-failure-hint:
+    description: Replaces the generic tool-failure message. Name the likely causes for this scan.
+    required: false
+    default: ''
+  invalid-key-hint:
+    description: Replaces the generic exit-13 message. Name the token and what depends on it.
+    required: false
+    default: ''
+  require-resolution:
+    description: >-
+      Supply chain scans only. Fail as a tool error unless Semgrep reports every
+      dependency source resolved. Semgrep exits 0 when a source fails to
+      resolve, so without this a project whose dependencies were never read
+      reports clean. `skipped` sources are accepted: a diff-aware scan skips
+      what a change did not touch.
+    required: false
+    default: 'false'
+  version:
+    description: >-
+      Semgrep version to install. Pinned rather than floating so a scanner change
+      arrives as a reviewable bump instead of on an unrelated morning.
+    required: false
+    default: '1.178.0'
+
+outputs:
+  exit-code:
+    description: Semgrep's raw exit code.
+    value: ${{ steps.scan.outputs.exit-code }}
+  outcome:
+    description: One of clean, findings, invalid-key, tool-failure.
+    value: ${{ steps.scan.outputs.outcome }}
+  unresolved:
+    description: >-
+      How many dependency sources semgrep did not resolve. 0 unless
+      require-resolution is set.
+    value: ${{ steps.scan.outputs.unresolved }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Semgrep
+      shell: bash --noprofile --norc -Eeuo pipefail {0}
+      env:
+        SEMGREP_VERSION: ${{ inputs.version }}
+      run: python3 -m pip install --quiet --disable-pip-version-check "semgrep==$SEMGREP_VERSION"
+
+    - name: Run Semgrep
+      id: scan
+      shell: bash --noprofile --norc -Eeuo pipefail {0}
+      env:
+        # Every value via env, never interpolated into the run block: a `${{ }}`
+        # expression expanded there is a template-injection sink whatever it holds.
+        ARGS: ${{ inputs.args }}
+        SEMGREP_APP_TOKEN: ${{ inputs.semgrep-app-token }}
+        SEMGREP_EXIT_CODE: ''
+        SCAN_LABEL: ${{ inputs.label }}
+        FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+        FAIL_ON_TOOL_ERROR: ${{ inputs.fail-on-tool-error }}
+        FINDINGS_HINT: ${{ inputs.findings-hint }}
+        TOOL_FAILURE_HINT: ${{ inputs.tool-failure-hint }}
+        INVALID_KEY_HINT: ${{ inputs.invalid-key-hint }}
+        REQUIRE_RESOLUTION: ${{ inputs.require-resolution }}
+      run: |
+        # set +e to read the exit code: a finding and a broken scanner arrive
+        # with the same non-zero shape and must be told apart.
+        set +e
+        # $ARGS unquoted on purpose — the caller passes a command line and it has
+        # to word-split. Safe because it comes from a reusable workflow, never
+        # from a calling repository; see the input's description.
+        #
+        # The JSON copy carries semgrep's per-subproject resolution verdict,
+        # which is the only evidence a supply chain scan read anything. Removed
+        # first, so a file left by an earlier step can never stand in for this
+        # scan's. Written only when asked for: SAST has nothing to resolve.
+        json_out="$RUNNER_TEMP/semgrep-scan.json"
+        rm -f "$json_out"
+        #
+        # A case rather than ${VAR,,} and an optional array: both need bash 4+,
+        # and an empty array under `set -u` is an error before 4.4. macOS
+        # runners are supported, and their system bash is 3.2.
+        case "$REQUIRE_RESOLUTION" in
+          '' | [Ff][Aa][Ll][Ss][Ee]) semgrep $ARGS ;;
+          *) semgrep $ARGS --json-output="$json_out" ;;
+        esac
+        rc=$?
+        set -e
+
+        SEMGREP_EXIT_CODE="$rc" SEMGREP_JSON="$json_out" python3 "$GITHUB_ACTION_PATH/classify.py"

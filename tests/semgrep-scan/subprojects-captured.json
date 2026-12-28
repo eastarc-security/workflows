@@ -1,0 +1,25 @@
+{
+  "_source": "Verbatim `subprojects` from `semgrep ci --supply-chain --allow-local-builds --json-output`, semgrep 1.172.0, on FlyS3c/demo-consumer. push: run 236408426. pull_request: run 236408481, a diff-aware scan of a change that touched no dependency file.",
+  "push": [
+    {
+      "dependency_sources": [
+        "src/Demo.Consumer/Demo.Consumer.csproj"
+      ],
+      "resolved": true,
+      "resolved_stats": {
+        "resolution_method": "DynamicResolution",
+        "dependency_count": 2,
+        "ecosystem": "nuget"
+      }
+    }
+  ],
+  "pull_request": [
+    {
+      "dependency_sources": [
+        "src/Demo.Consumer/Demo.Consumer.csproj"
+      ],
+      "resolved": false,
+      "unresolved_reason": "skipped"
+    }
+  ]
+}

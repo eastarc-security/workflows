@@ -1,0 +1,12 @@
+# LF in the repository AND in the working tree, on every platform.
+#
+# `eol=lf` does real work beyond `text=auto`. A CRLF shell script fails on
+# ubuntu-latest with `bad interpreter: /usr/bin/env bash^M`, and the `run:` steps
+# inside these composite actions execute on Linux runners regardless of what
+# platform the consuming repository builds on.
+* text=auto eol=lf
+
+*.png   binary
+*.ico   binary
+*.jpg   binary
+*.gif   binary
