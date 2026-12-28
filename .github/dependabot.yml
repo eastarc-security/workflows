@@ -58,6 +58,10 @@ updates:
 # is bumped by hand, which means updating BOTH the version and the checksum from
 # the release's `actionlint_<version>_checksums.txt`.
 #
+# `gitleaks` is pinned by version and SHA256 as inputs of gitleaks-scan/action.yml
+# and downloaded by install.sh, so Dependabot cannot see it either. Bump both
+# together from the release's gitleaks_<version>_checksums.txt.
+#
 # `semgrep` is pinned by version inside a `pip install` in semgrep-scan/action.yml
 # and has the same problem for a different reason: that step runs in the CALLING
 # repository's checkout, where requirements-dev.txt does not exist, so the pin

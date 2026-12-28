@@ -1,0 +1,56 @@
+# Scans git history for committed secrets with gitleaks, at a pinned,
+# checksum-verified version.
+#
+# WHY: private repositories on a free or Team plan have no GitHub secret
+# scanning, and the pre-commit hook is skipped by `git commit --no-verify`. This
+# is the check that cannot be skipped.
+#
+# WHY THE CLI AND NOT gitleaks/gitleaks-action: the action requires a license key
+# for organization-owned repositories. The CLI is MIT-licensed and needs none.
+#
+# CALLER REQUIREMENTS: a checkout with full history (`fetch-depth: 0`) already
+# present; a Linux x64 runner.
+#
+# Findings are REDACTED in the log: on a public repository the log is public, and
+# printing the secret would publish it a second time.
+name: gitleaks scan
+description: Scan git history for secrets with a pinned, checksum-verified gitleaks.
+
+inputs:
+  base-sha:
+    description: >-
+      Pull requests: the base commit. Only commits after it are scanned, so a
+      pull request is blocked by what it adds, not by history. Empty (pushes,
+      schedules): the whole history is scanned.
+    required: false
+    default: ''
+  version:
+    description: gitleaks version. Bumped by hand together with sha256 (see README).
+    required: false
+    default: '8.30.1'
+  sha256:
+    description: SHA-256 of gitleaks_<version>_linux_x64.tar.gz from the release's checksums file.
+    required: false
+    default: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+
+outputs:
+  outcome:
+    description: clean or leaks.
+    value: ${{ steps.scan.outputs.outcome }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install gitleaks (checksum-verified)
+      shell: bash --noprofile --norc -Eeuo pipefail {0}
+      env:
+        GITLEAKS_VERSION: ${{ inputs.version }}
+        GITLEAKS_SHA256: ${{ inputs.sha256 }}
+      run: bash "$GITHUB_ACTION_PATH/install.sh"
+
+    - name: Scan
+      id: scan
+      shell: bash --noprofile --norc -Eeuo pipefail {0}
+      env:
+        BASE_SHA: ${{ inputs.base-sha }}
+      run: bash "$GITHUB_ACTION_PATH/scan.sh"

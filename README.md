@@ -22,6 +22,7 @@ uses: eastarc-security/workflows/<action-name>@<sha> # vX.Y.Z
 | Action | What it does | Needs |
 |---|---|---|
 | [`semgrep-scan`](docs/semgrep-scan.md) | Runs Semgrep at a pinned version and classifies its exit code (clean / findings / invalid key / tool failure) into a build result | Linux or macOS runner (`python3`) |
+| [`gitleaks-scan`](docs/gitleaks-scan.md) | Scans git history for committed secrets with a pinned, checksum-verified gitleaks — the secret check private repositories otherwise lack | Linux x64 runner, full-history checkout |
 | [`semgrep-to-ghas`](docs/semgrep-to-ghas.md) | Pulls Semgrep AppSec Platform findings and uploads them to GitHub code scanning as SARIF, so Semgrep and CodeQL alerts sit on one Security tab | Linux or macOS runner; the **calling repository must have code scanning** |
 
 ### When `semgrep-to-ghas` applies
@@ -117,6 +118,7 @@ CI runs exactly these, plus `actionlint` over `.github/workflows/`.
 ## Repository layout
 
 ```
+gitleaks-scan/action.yml         gitleaks-scan/install.sh, scan.sh
 semgrep-scan/action.yml          semgrep-scan/classify.py
 semgrep-to-ghas/action.yml       semgrep-to-ghas/semgrep_to_sarif.py
 docs/<action-name>.md            reference page per action
